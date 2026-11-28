@@ -414,3 +414,11 @@ body.exiting:not(.dialon) #coinBadge{display:none}
   font:400 clamp(26px,4vw,38px)/1 Anton,Bangers,"Chakra Petch",sans-serif;letter-spacing:.03em;color:var(--hink);font-variant-numeric:tabular-nums;
   text-shadow:0 2px 0 #06140c,0 0 10px rgba(6,20,12,.9);opacity:.85}
 body.exiting #timer,body.caught #timer,body:not(.play) #timer{display:none!important}
+/* pausa automática (UI/Pause.js) */
+#pause{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:rgba(2,10,5,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#pause[hidden]{display:none}
+#pause .ptitle{margin:0;font:400 clamp(40px,9vw,80px)/1 Anton,Bangers,"Chakra Petch",sans-serif;letter-spacing:.06em;color:#3be07c;text-shadow:0 0 18px rgba(59,224,124,.5),0 3px 0 #06140c}
+#pause .playbtn{font-size:44px;min-height:84px;padding:0 56px;animation:pausePulse 1.4s ease-in-out infinite}
+@keyframes pausePulse{50%{transform:scale(1.06)}}
+body.paused #joy,body.paused #tut{display:none!important}
+@media(prefers-reduced-motion:reduce){#pause .playbtn{animation:none}}

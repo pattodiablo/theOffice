@@ -57,6 +57,7 @@ import { pokiInit, pokiLoaded, pokiStop } from './Core/Poki.js';
 // fuentes: Google Fonts en index.html (Pages)
 // fuentes: Google Fonts en index.html (Pages)
 import { updateHUDInfo } from './UI/HUD.js';
+import { initPause } from './UI/Pause.js';
 // fuentes: Google Fonts en index.html (Pages)
 
 // Punto de entrada: carga los datos, crea los objetos de la escena y arranca el bucle.
@@ -93,7 +94,7 @@ async function main() {
   initWorldMesh(scene); initParticles(scene); initStartDesk(scene); initPlayer(scene);
   initAgents(scene); initCams(scene); initRacks(scene); initLasers(scene); initTowers(scene); initSafes(scene); initGuideArrows(scene); initBombs(scene); initObserver(scene); initMainFrames(scene); initBees(scene); initSnakes(scene); initGlitchFloor(scene); initGates(scene); initCrystal(scene); initJuice();
   initPortal(scene, { restart: () => goToLevel(pre + '1') }); initRealityPortals(scene); initBullets(scene); initHideSpots(scene); initExitDoor(scene);
-  initInput(); initGameScene(); initCaught(); initFloorSelect(); initTutorial(); if (EDITOR) initEditor();
+  initInput(); initGameScene(); initCaught(); initFloorSelect(); initTutorial(); initPause(); if (EDITOR) initEditor();
   document.getElementById('floorsBtn').addEventListener('click', openFloors);
 
   loadStep(.9, 'BUILDING'); setAssemblyScene(scene, worldMesh); rebuild();
