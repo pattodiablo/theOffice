@@ -23,9 +23,12 @@ const v = new THREE.Vector3();
 const customBtn = () => G.level && G.level.callBtn;
 // ascensor bloqueado: en un piso con jefe (Main Frame) hasta derrotarlo; en el piso del portal de realidad
 // hasta echar al contenedor todos los cristales que traes
-const lockReason = () => bossTargets().length > 0 ? 'LOCKED: DEFEAT THE MAIN FRAME' : crystalsToDrop() > 0 ? 'LOCKED: DROP YOUR CRYSTALS IN THE PORTAL' : '';
+// En un piso con guardia visitante (piso 1) también hasta sacar el cristal de la caja fuerte: el guardia llega después.
+const lockReason = () => bossTargets().length > 0 ? 'LOCKED: DEFEAT THE MAIN FRAME' : crystalsToDrop() > 0 ? 'LOCKED: DROP YOUR CRYSTALS IN THE PORTAL'
+  : G.level?.visitor && G.safeCrystal && !G.gotCrystal && !G.hadCrystal ? 'LOCKED: FIND THE REALITY FRAGMENT' : '';
 export const exitLocked = () => !!lockReason();
 let lockMsgT = 0, wasLocked = false;
+export const callPoint = () => callSpot();                                     // para la flecha guía
 const callSpot = () => { const b = customBtn(); if (b) return { x: b.x + Math.cos(b.a) * 1.5, y: b.y + Math.sin(b.a) * 1.5 };
   const [x, y] = G.EXIT.point(14.5, -4); return { x, y }; };                      // dónde pararse para llamar
 function placePanel(E, rE) {                                                       // la placa en la pared
