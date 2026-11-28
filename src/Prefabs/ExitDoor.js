@@ -80,16 +80,17 @@ export function updateElevatorCall(dt, p) {
     return;
   }
   if (G.elev === 'idle' && Math.hypot(p.x - s.x, p.y - s.y) < CALL_R) { G.elev = 'calling'; G.elevT = ELEVATOR_WAIT; callBeep(); }
-  else if (G.elev === 'calling' && (G.elevT -= dt) <= 0) { G.elev = 'arrived'; G.elevT = 0; arrivalChime(); }
+  // elevHold: el guardia visitante del piso 1 está usando el ascensor (la cuenta se detiene)
+  else if (G.elev === 'calling' && !G.elevHold && (G.elevT -= dt) <= 0) { G.elev = 'arrived'; G.elevT = 0; arrivalChime(); }
 }
 
 // apenas llega el ascensor, la puerta se abre y queda abierta (lo llama el juego cada frame)
 export function checkExitProximity(p) {
-  const open = G.exitOk && G.elev === 'arrived';
+  const open = G.exitOk && (G.elev === 'arrived' || !!G.visitDoor);   // también se abre para el guardia visitante
   if (open && !G.doorWant) doorSound();
   G.doorWant = open;
 }
-export const crossedExit = p => { if (!G.exitOk || G.doorOpen <= .8) return false; const [u, d] = G.EXIT.local(p.x, p.y); return d >= -.5 && u > 0 && u < 11; };
+export const crossedExit = p => { if (!G.exitOk || G.elev !== 'arrived' || G.doorOpen <= .8) return false; const [u, d] = G.EXIT.local(p.x, p.y); return d >= -.5 && u > 0 && u < 11; };
 
 export function updateExitDoor(dt) {
   // entrada: misma puerta; se abre durante la intro para que salga el jugador
@@ -123,7 +124,7 @@ export function updateExitDoor(dt) {
   const showNum = G.exitOk && (G.mode === 'play' || G.mode === 'exit') && G.intro < 0 && (G.elev !== 'idle' || locked);
   numEl.style.display = showNum ? 'block' : 'none';
   if (showNum) {
-    numEl.textContent = locked ? '🔒' : G.elev === 'calling' ? Math.ceil(G.elevT) : '▲';
+    numEl.textContent = locked ? '🔒' : G.elev === 'calling' ? (G.elevHold ? '•••' : Math.ceil(G.elevT)) : '▲';   // ••• = el ascensor está ocupado (sale el guardia)
     numEl.className = locked ? 'locked' : G.elev;
     v.set(panel.position.x, Z + 15, panel.position.z).project(cam);
     numEl.style.left = ((v.x + 1) / 2 * stage.clientWidth) + 'px'; numEl.style.top = ((1 - v.y) / 2 * stage.clientHeight) + 'px';

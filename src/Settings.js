@@ -171,6 +171,14 @@ export const GUIDE = {
   levels: ['piso1', 'piso2', 'piso3'],
   far: 16,                    // a partir de esta distancia aparece la flecha del piso junto al jugador
 };
+// Guardia visitante (Prefabs/Visitor.js): en un nivel con level.visitor = { path: [[x, y], …] }, al llamar al ascensor
+// se abren las puertas y sale un guardia de práctica que patrulla esa ruta; si te ve se alarma pero NO te atrapa.
+// Después vuelve a entrar y recién ahí el ascensor sigue bajando. Enseña conos, semáforo y escondites sin palabras.
+export const VISIT = {
+  delay: 1.6,                 // segundos después de llamar al ascensor hasta que se abren las puertas
+  stay: 11,                   // segundos que patrulla antes de volver al ascensor
+  after: 3,                   // segundos que tarda el ascensor (ya vacío) en llegar después de que el guardia se va
+};
 // Sombreros (skins) y monedas. Los modelos están en public/hats/<id>.vox (tools/generar_sombreros.py crea los de base).
 // Se compran con monedas en el ascensor (debajo del dial de pisos) y se eligen ahí mismo.
 // Las monedas se ganan UNA vez por piso: por terminarlo, por traer su cristal y por pasarlo sin que suene ninguna alarma.
