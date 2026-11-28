@@ -99,7 +99,8 @@ async function main() {
 
   loadStep(.9, 'BUILDING'); setAssemblyScene(scene, worldMesh); rebuild();
   // primera partida: intro "soñando" (blanco, Z Z Z, mensaje) y después el piso 1. Si no, el nivel arranca directo.
-  const dream = !EDITOR && !introSeen() && !hasProgress() && !new URLSearchParams(location.search).has('nivel');
+  const q = new URLSearchParams(location.search);   // ?intro=1 la fuerza (para probarla aunque ya tengas progreso)
+  const dream = !EDITOR && (q.has('intro') || (!introSeen() && !hasProgress() && !q.has('nivel')));
   if (EDITOR) startEditor(); else if (dream) G.mode = 'dream'; else setMode('play');
   startLoop(frame); loadStep(1, 'READY'); pokiLoaded();
   requestAnimationFrame(() => requestAnimationFrame(hideLoader));
