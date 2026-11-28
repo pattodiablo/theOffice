@@ -49,12 +49,18 @@ export function render() {
   if (!el) return;
   const L = list(), n = perPage(), eq = equippedHat(), c = coins();
   if (!L.length) { el.hidden = true; return; } el.hidden = false;
-  const i = L.findIndex(h => h.id === eq); if (i >= 0 && (i < start || i >= start + n) && !render.moved) start = Math.floor(i / n) * n;
+  const can = h => !ownsHat(h.id) && c >= h.price;                       // sombreros que ya te alcanza comprar: se resaltan
+  const i = L.findIndex(h => h.id === eq), j = L.findIndex(can);
+  if (!render.moved) { const k = j >= 0 ? j : i; if (k >= 0 && (k < start || k >= start + n)) start = Math.floor(k / n) * n; }   // abre en la página con algo comprable (o el que llevas)
   start = Math.max(0, Math.min(start, Math.max(0, L.length - n)));
   row.innerHTML = L.slice(start, start + n).map(h => {
     const own = ownsHat(h.id), on = eq === h.id;
     const tag = on ? `<b class="sown on">ON ✓</b>` : own ? `<b class="sown">OWNED</b>` : `<b class="sprice${c < h.price ? ' poor' : ''}">${h.price}${COIN}</b>`;
-    return `<div class="scard-wrap">${tag}<button class="scard${on ? ' on' : ''}${own ? ' own' : ''}" data-hat="${h.id}" title="${h.name}"><img src="${hatPreview(h.id)}" alt="${h.name}"></button></div>`;
+    return `<div class="scard-wrap${can(h) ? ' afford' : ''}">${tag}<button class="scard${on ? ' on' : ''}${own ? ' own' : ''}${can(h) ? ' afford' : ''}" data-hat="${h.id}" title="${h.name}"><img src="${hatPreview(h.id)}" alt="${h.name}"></button></div>`;
   }).join('');
   el.querySelector('.sprev').disabled = start <= 0; el.querySelector('.snext').disabled = start + n >= L.length;
+  // si hay algo comprable en otra página, la flecha de ese lado late
+  el.querySelector('.sprev').classList.toggle('hint', L.slice(0, start).some(can));
+  el.querySelector('.snext').classList.toggle('hint', L.slice(start + n).some(can));
+  const any = L.some(can); el.classList.toggle('canbuy', any);
 }

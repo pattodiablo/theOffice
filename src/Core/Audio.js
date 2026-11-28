@@ -4,8 +4,11 @@ let actx;
 const unlock = () => { if (muted) return; try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} };
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, unlock, { passive: true });
 // silencio total (lo usa la pausa para anuncios de Poki)
-let muted = false;
-export function setMuted(m) { muted = m; try { if (actx) m ? actx.suspend() : actx.resume(); } catch (e) {} }
+let muted = false, adMuted = false, pauseMuted = false;
+const apply = () => { muted = adMuted || pauseMuted; try { if (actx) muted ? actx.suspend() : actx.resume(); } catch (e) {} };
+export function setMuted(m) { adMuted = m; apply(); }
+// pausa automática (UI/Pause.js): calla el juego mientras está en pausa, sin pisar el silencio de los anuncios
+export function setPauseMuted(m) { pauseMuted = m; apply(); }
 function tone(fn) { if (muted) return; try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); fn(actx, actx.currentTime); } catch (e) {} }
 
 export const ring = () => tone((a, t0) => { // timbre de teléfono (intro)
