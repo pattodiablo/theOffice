@@ -20,12 +20,13 @@ import { syncRealityPortals } from '../Prefabs/RealityPortal.js';
 import { drawHides } from '../Prefabs/HideSpot.js';
 import { player } from '../Prefabs/Player.js';
 import { saveDraft } from '../Data/LevelIO.js';
+import { syncVisitor } from '../Prefabs/Visitor.js';
 import { onLevelRebuilt } from './EditorScene.js';
 
 // Arma en el mundo el nivel abierto (G.level), como abrir una escena en Unity.
 // Se llama al cargar y cada vez que el editor cambia algo.
 export function rebuild() {
-  compose(); computeWalk(); syncAgents(); resetAgents(); syncCams(); syncRacks(); syncLasers(); syncTowers(); syncSafes(); syncBombs(); syncMainFrames(); syncBees(); syncSnakes(); syncGlitchFloor(); syncGates(); syncCrystal(); syncPortal(); syncRealityPortals(); drawHides();
+  compose(); computeWalk(); syncAgents(); resetAgents(); syncVisitor(); syncCams(); syncRacks(); syncLasers(); syncTowers(); syncSafes(); syncBombs(); syncMainFrames(); syncBees(); syncSnakes(); syncGlitchFloor(); syncGates(); syncCrystal(); syncPortal(); syncRealityPortals(); drawHides();
   Object.assign(player, { x: G.seat.x, y: G.seat.y });
   if (EDITOR) { onLevelRebuilt(); saveDraft(G.level); }
 }

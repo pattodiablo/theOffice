@@ -56,6 +56,8 @@ import { pokiInit, pokiLoaded, pokiStop } from './Core/Poki.js';
 // fuentes incluidas en el build (Poki bloquea las peticiones externas, como Google Fonts)
 import '@fontsource/anton/400.css'; import '@fontsource/bangers/400.css';
 import '@fontsource/chakra-petch/600.css'; import '@fontsource/chakra-petch/700.css';
+import { updateHUDInfo } from './UI/HUD.js';
+import { initPause } from './UI/Pause.js';
 import '@fontsource/inter/400.css'; import '@fontsource/inter/600.css';
 
 // Punto de entrada: carga los datos, crea los objetos de la escena y arranca el bucle.
@@ -92,12 +94,13 @@ async function main() {
   initWorldMesh(scene); initParticles(scene); initStartDesk(scene); initPlayer(scene);
   initAgents(scene); initCams(scene); initRacks(scene); initLasers(scene); initTowers(scene); initSafes(scene); initGuideArrows(scene); initBombs(scene); initObserver(scene); initMainFrames(scene); initBees(scene); initSnakes(scene); initGlitchFloor(scene); initGates(scene); initCrystal(scene); initJuice();
   initPortal(scene, { restart: () => goToLevel(pre + '1') }); initRealityPortals(scene); initBullets(scene); initHideSpots(scene); initExitDoor(scene);
-  initInput(); initGameScene(); initCaught(); initFloorSelect(); initTutorial(); if (EDITOR) initEditor();
+  initInput(); initGameScene(); initCaught(); initFloorSelect(); initTutorial(); initPause(); if (EDITOR) initEditor();
   document.getElementById('floorsBtn').addEventListener('click', openFloors);
 
   loadStep(.9, 'BUILDING'); setAssemblyScene(scene, worldMesh); rebuild();
   // primera partida: intro "soñando" (blanco, Z Z Z, mensaje) y después el piso 1. Si no, el nivel arranca directo.
-  const dream = !EDITOR && !introSeen() && !hasProgress() && !new URLSearchParams(location.search).has('nivel');
+  const q = new URLSearchParams(location.search);   // ?intro=1 la fuerza (para probarla aunque ya tengas progreso)
+  const dream = !EDITOR && (q.has('intro') || (!introSeen() && !hasProgress() && !q.has('nivel')));
   if (EDITOR) startEditor(); else if (dream) G.mode = 'dream'; else setMode('play');
   startLoop(frame); loadStep(1, 'READY'); pokiLoaded();
   requestAnimationFrame(() => requestAnimationFrame(hideLoader));
@@ -115,7 +118,7 @@ function frame(dt) {
   updateStartDesk(); updateBubble(cam, stage); updateExitDoor(dt); updateCodeRain(dt);
   updateParticles(dt); animateHideSpots(dt, player); updateFarewell(dt);   // la despedida del final reemplaza la pose del jugador
   animateAgents(); animateCams(); animateRacks(); animateLasers(); animateTowers(dt); animateSafes(dt); animateMainFrames(dt); animateBees(dt); animateSnakes(dt); animateGlitchFloor(dt); animateGates(); animateObserver(dt, player); animateCrystal(); animatePortal(dt); animateRealityPortals(dt); animateGuideArrows(dt);
-  const cEl = document.getElementById('crystals'); cEl.textContent = `◆ ${crystalCount() + (G.gotCrystal && !G.hadCrystal ? 1 : 0)}`; cEl.classList.toggle('got', !!G.gotCrystal);
+  updateHUDInfo();
   updateElevator(real); updateCaught(real); updateJuice(real, cam, stage);
   updateCamera(real, player); updateSeeThrough(dt, player);
   if (elevatorShown()) renderElevator(); else { preRender(); render(); postRender(); }

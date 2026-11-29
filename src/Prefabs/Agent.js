@@ -30,6 +30,15 @@ import { player } from './Player.js';
 // Refuerzos: cuando un agente te descubre, los que están cerca (helpRadius) vienen a ayudar: el normal corre
 // a donde te vieron (assist) y el rojo se pone a perseguirte directamente. El que te descubrió vuelve a pedir ayuda cada 3 s.
 export const agents = [];
+// guardia "visitante" (Prefabs/Visitor.js): sale del ascensor en el piso 1 para enseñar a esconderse. Es de práctica:
+// si te ve se alarma ("!") y te busca, pero nunca te atrapa. No está en level.agents; lo maneja Visitor.js.
+export let visitor = null;
+const all = () => visitor ? [...agents, visitor] : agents;
+export function makeVisitor(path) {
+  if (!visitor) { visitor = makeAgent('normal'); visitor.visitor = visitor.practice = true; }
+  visitor.path = path; resetOne(visitor); visitor.away = true; return visitor;
+}
+export function dropVisitor() { if (visitor) { removeAgent(visitor); visitor = null; } }
 let scene, chaseField = null, chaseFieldT = 0;
 const ringGeos = {};
 
@@ -121,13 +130,18 @@ export function syncAgents() {
 
 export function resetAgents() {
   chaseFieldT = 0;
-  for (const a of agents) {
-    const p = a.path; if (!p.length) continue;
+  for (const a of agents) resetOne(a);
+  if (visitor) { resetOne(visitor); visitor.away = true; }
+}
+function resetOne(a) {
+  {
+    const p = a.path; if (!p.length) return;
     const ang = p.length > 1 ? Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]) : 0;
     Object.assign(a, { x: p[0][0], y: p[0][1], wp: Math.min(1, p.length - 1), dir: 1, wait: 0, meter: 0, ang, lost: 0, base: ang, moving: false,
       state: 'patrol', timer: 0, lose: 0, hopT: 9, lastField: null, retField: null, aim: 0, shotCD: 0,
       burstLeft: 0, burstT: 0, hunchT: nextHunch(a) + 4, invField: null, predField: null, predT: 0, lastVX: 0, lastVY: 0, assistField: null, caller: false, callT: 0, koT: 0, found: false, fall: 0 });
     for (const l of a.lasers) l.visible = false;
+    if (a.visitor) a.hunchT = 1e9;                  // el visitante no tiene corazonadas: solo su ruta
   }
 }
 
@@ -215,8 +229,12 @@ export function updateAgentsAI(dt, player) {
   let top = 0, alertOn = false, cautionOn = false, caughtBy = null;
   const hidden = G.hiddenKind;
   if ((chaseFieldT -= dt) <= 0 && agents.some(a => a.state === 'chase')) { chaseField = flowFrom(player.x, player.y); chaseFieldT = .2; }
-  agents.forEach((a, idx) => {
-    if (!a.path.length) return; a.moving = false; a.hopT += dt;
+  all().forEach((a, idx) => {
+    if (!a.path.length || a.away) return; a.moving = false; a.hopT += dt;
+    if (a.state === 'leave') {                       // visitante: vuelve al ascensor sin mirar a nadie
+      if (!stepFlow(a, a.leaveField, a.P.patrol * 1.25, dt) || Math.hypot(a.path[0][0] - a.x, a.path[0][1] - a.y) < 2) a.away = true;
+      a.meter = Math.max(0, a.meter - dt); return;
+    }
     const P = a.P;
     if (a.state === 'ko') {                          // noqueado: en el piso hasta que despierta
       if (G.frozen <= 0) a.koT -= dt;
@@ -236,7 +254,8 @@ export function updateAgentsAI(dt, player) {
       if (a.burstLeft > 0 && (a.burstT -= dt) <= 0) { turnTo(a, toP, 1); shoot(a); a.burstLeft--; a.burstT = P.burstGap; } // ráfaga (vigía)
       if (a.state === 'alert') {                     // salto de sorpresa, mira al jugador
         a.timer -= dt; turnTo(a, toP, dt * 10);
-        if (a.timer <= 0) { a.state = 'chase'; a.lose = 0; a.lastX = player.x; a.lastY = player.y; a.lastField = null; chaseFieldT = 0; }
+        if (a.timer <= 0 && a.practice) { a.state = 'search'; a.timer = P.searchTime * .6; a.meter = .5; a.lastX = player.x; a.lastY = player.y; a.lastField = null; }   // de práctica: no persigue, solo busca
+        else if (a.timer <= 0) { a.state = 'chase'; a.lose = 0; a.lastX = player.x; a.lastY = player.y; a.lastField = null; chaseFieldT = 0; }
       } else if (a.state === 'chase') {
         if (seen || heard) {
           a.lose = 0; a.lastX = player.x; a.lastY = player.y; a.lastVX = player.vx; a.lastVY = player.vy; a.lastField = null;
@@ -319,8 +338,9 @@ export function updateAgentsAI(dt, player) {
 // pose, saltito de alerta, brazo apuntando, láser, cono y anillo con el color del semáforo (visual, cada frame)
 export function animateAgents() {
   const dt = Math.min(.1, Math.max(0, G.t - markLastT)); markLastT = G.t;
-  for (const a of agents) {
-    if (!a.path.length) { a.mark.visible = false; continue; }
+  for (const a of all()) {
+    a.ch.root.visible = a.fan.visible = a.ring.visible = !!a.path.length && !a.away;
+    if (!a.path.length || a.away) { a.mark.visible = a.stars.visible = false; for (const l of a.lasers) l.visible = false; continue; }
     const P = a.P;
     if (a.ch.drone) {                                                    // vigía: flota, se mece y se inclina al avanzar
       const t = G.frozen > 0 ? 0 : G.t, i = agents.indexOf(a);

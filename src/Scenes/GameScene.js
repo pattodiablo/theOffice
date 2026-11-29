@@ -33,6 +33,7 @@ import { setTime, setMeter, showScreen, hideScreen } from '../UI/HUD.js';
 import { onModeChange } from './EditorScene.js';
 import { startExit, resetExit } from './ElevatorScene.js';
 import { updateTutorial } from '../UI/Tutorial.js';
+import { updateVisitor, resetVisitor } from '../Prefabs/Visitor.js';
 import { startCaught, resetCaught } from './CaughtScene.js';
 
 // Reglas del juego: modos (editar / jugar / pantalla), un intento completo, ganar y perder.
@@ -44,7 +45,7 @@ export function setMode(m) {
   resetAgents(); resetCams(); resetRacks(); resetLasers(); resetTowers(); resetSafes(); resetBombs(); resetObserver(m); resetMainFrames(); resetBees(); resetSnakes(); resetGlitchFloor(); resetGates(); resetCrystal(); Object.assign(player, { x: G.seat.x, y: G.seat.y, ang: Math.PI / 2, vx: 0, vy: 0 });
   if (G.entOk && m === 'play') { const [x, y] = G.ENT.point(5.5, .5); Object.assign(player, { x, y, ang: G.ENT.ang }); } // con entrada: espera detrás de las puertas
   resetIntro(m === 'play');
-  Object.assign(G, { time: 0, frozen: 0, cool: 0, maxSeen: 0, alerts: 0, doorOpen: 0, doorWant: false, elev: 'idle', elevT: 0, usedGlitch: false, revived: false, grace: 0, hiddenKind: null, hideT: 0, popT: 1 }); resetHideSpots();
+  Object.assign(G, { time: 0, frozen: 0, cool: 0, maxSeen: 0, alerts: 0, doorOpen: 0, doorWant: false, elev: 'idle', elevT: 0, usedGlitch: false, revived: false, grace: 0, hiddenKind: null, hideT: 0, popT: 1 }); resetHideSpots(); resetVisitor();
   setAlarm(0); setGlitchFX(false); setMeter(0); resetJuice();
 }
 
@@ -65,7 +66,7 @@ export function updateGame(dt) {
   updateTutorial(player);
   updateCamouflage(player, dt);
   updateRacks(dt, player); updateSafes(dt, player); updateBombs(dt, player); updateObserver(dt, player);
-  updateElevatorCall(dt, player);
+  updateVisitor(dt); updateElevatorCall(dt, player);
   checkExitProximity(player);
   const ag = updateAgentsAI(dt, player), cm = updateCamsAI(dt, player), caughtBy = ag.caughtBy;
   const top = Math.max(ag.top, cm.top), alertOn = ag.alertOn || cm.alertOn, cautionOn = ag.cautionOn || cm.cautionOn;

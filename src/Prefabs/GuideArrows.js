@@ -5,6 +5,8 @@ import { GUIDE } from '../Settings.js';
 import { player } from './Player.js';
 import { guideSafe, safeCrystalPos } from './Safe.js';
 import { portalTank, pendingDeposit } from './RealityPortal.js';
+import { visitorOut } from './Visitor.js';
+import { callPoint, exitLocked } from './ExitDoor.js';
 
 // Flechas guía de los primeros pisos (GUIDE.levels en Settings.js), sin palabras:
 //  1. una flecha 3D grande que flota y rebota encima de la caja fuerte que guarda el cristal,
@@ -40,10 +42,15 @@ export function initGuideArrows(scene) {
 }
 
 function target() {
+  if (visitorOut() && !G.hiddenKind && G.level.hides?.length) {          // sale el guardia: la flecha señala el escondite más cercano
+    const h = G.level.hides.reduce((a, b) => Math.hypot(b.x - player.x, b.y - player.y) < Math.hypot(a.x - player.x, a.y - player.y) ? b : a);
+    return { x: h.x, y: h.y, h: 14 };
+  }
   if (!GUIDE.levels.includes(G.levelName)) return null;
   const s = guideSafe(); if (s && !G.hadCrystal) return { x: s.x, y: s.y, h: s.h + 4 };
   const c = safeCrystalPos(); if (c && !G.gotCrystal) return { x: c.x, y: c.y, h: 6 };
   const t = portalTank(); if (t && pendingDeposit() > 0) return { x: t.x, y: t.y, h: t.h + 12 };   // por encima del contador
+  if (G.exitOk && G.elev === 'idle' && !exitLocked()) { const s = callPoint(); return { x: s.x, y: s.y, h: 16 }; }   // listo: llama al ascensor
   return null;
 }
 
