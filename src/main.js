@@ -88,7 +88,10 @@ async function main() {
   G.level = start !== LEVEL_NAME ? await loadLevelNamed(start) : null;
   if (!G.level) { start = LEVEL_NAME; G.level = await loadLevel(); }
   G.levelName = start;
-  if (EDITOR) G.level = loadDraft() || G.level;          // el editor retoma el borrador si hay uno
+  if (EDITOR) {                                          // el editor retoma el borrador si hay uno…
+    const d = loadDraft();
+    if (d) { for (const k of ['visitor']) if (k in G.level && !(k in d)) d[k] = G.level[k]; G.level = d; }   // …sin perder lo que el editor no edita (p. ej. el guardia visitante)
+  }
 
   initCodeRain(); initScreenFX(); initEngine();
   initWorldMesh(scene); initParticles(scene); initStartDesk(scene); initPlayer(scene);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Z } from '../Core/Constants.js';
+import { cam } from '../Core/Engine.js';
 import { G } from '../Core/Game.js';
 import { GUIDE } from '../Settings.js';
 import { player } from './Player.js';
@@ -24,12 +25,11 @@ function arrowShape(w, head, len, hw) {          // flecha 2D: punta en +y
 
 export function initGuideArrows(scene) {
   const matTop = new THREE.MeshBasicMaterial({ color: COL, transparent: true }), matSide = new THREE.MeshBasicMaterial({ color: 0x1b7fb0, transparent: true });
-  // flecha grande, apuntando hacia abajo, con grosor (estilo voxel: bordes rectos)
+  // flecha grande, apuntando hacia abajo: una sola extrusión que siempre mira a la cámara (con un leve vaivén)
   const g1 = new THREE.ExtrudeGeometry(arrowShape(3.2, 5, 6, 8), { depth: 2.4, bevelEnabled: false }).translate(0, 0, -1.2);
   g1.rotateZ(Math.PI);                                                     // punta hacia abajo; la punta queda en y = 0 tras subirla
   g1.translate(0, 11, 0);
   big = new THREE.Group(); const m1 = new THREE.Mesh(g1, [matTop, matSide]); big.add(m1);
-  const m1b = m1.clone(); m1b.rotation.y = Math.PI / 2; big.add(m1b);      // cruzada: se ve bien desde cualquier ángulo
   big.renderOrder = 5; big.visible = false; scene.add(big);
   // flecha plana del piso
   ground = new THREE.Group();
@@ -65,7 +65,8 @@ export function animateGuideArrows(dt) {
   big.visible = bigK > .02;
   if (big.visible) {
     const bob = Math.abs(Math.sin(G.t * 3.2)) * 4;                        // rebota como pelota
-    big.position.set(tx, Z + th + bob, -ty); big.rotation.y = G.t * 1.2;
+    big.position.set(tx, Z + th + bob, -ty);
+    big.rotation.y = Math.atan2(cam.position.x - big.position.x, cam.position.z - big.position.z) + Math.sin(G.t * 2.2) * .35;
     const sq = 1 + (bob < .6 ? (.6 - bob) * .25 : 0);                     // se aplasta un poquito al tocar abajo
     big.scale.set(bigK * sq, bigK / sq, bigK * sq); fade(big, Math.min(1, bigK * 1.2));
   }
