@@ -2,6 +2,7 @@ import { G } from '../Core/Game.js';
 import { EDITOR } from '../Core/Constants.js';
 import { setPauseMuted } from '../Core/Audio.js';
 import { pokiBusy } from '../Core/Poki.js';
+import { t } from '../Data/i18n.js';
 import { keys, joy } from '../Core/Input.js';
 
 // Pausa automática: si el jugador cambia de pestaña, minimiza, bloquea el teléfono o la ventana pierde el foco
@@ -11,7 +12,7 @@ let el, btn;
 
 export function initPause() {
   el = document.createElement('div'); el.id = 'pause'; el.hidden = true;
-  el.innerHTML = `<p class="ptitle">PAUSED</p><button class="playbtn" id="resumeBtn" aria-label="Resume">▶</button>`;
+  el.innerHTML = `<p class="ptitle">${t('PAUSED')}</p><button class="playbtn" id="resumeBtn" aria-label="Resume">▶</button>`;
   document.body.append(el); btn = el.querySelector('#resumeBtn');
   btn.addEventListener('click', resume);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });

@@ -5,6 +5,7 @@ import { PORTAL, ENDING_MESSAGES } from '../Settings.js';
 import { cam, stage } from '../Core/Engine.js';
 import { crystalCount, crystalsNeeded } from '../Data/Progress.js';
 import { portalSound } from '../Core/Audio.js';
+import { t } from '../Data/i18n.js';
 import { pokiMeasure } from '../Core/Poki.js';
 
 // Portal (level.portal = { x, y }, editor › Nivel › Portal): la salida de la Matrix, pensado para el nivel 21.
@@ -25,7 +26,7 @@ export function initPortal(scene, { restart }) {
   group.rotation.y = Math.PI / 4;                                           // de frente a la cámara
   label = document.createElement('div'); label.id = 'portalNum'; document.body.append(label);
   endEl = document.createElement('div'); endEl.id = 'ending';
-  endEl.innerHTML = '<p class="emsg"></p><button class="playbtn" id="endAgain">Play again</button>'; document.body.append(endEl);
+  endEl.innerHTML = `<p class="emsg"></p><button class="playbtn" id="endAgain">${t('Play again')}</button>`; document.body.append(endEl);
   $('#endAgain').addEventListener('click', () => { endEl.classList.remove('show', 'done'); et = -1; onEnd && onEnd(); });
 }
 
@@ -42,7 +43,7 @@ export function updatePortal(dt, p) {
 // final del juego: pantalla blanca con el mensaje (también lo usa el portal de realidad, RealityPortal.js)
 export function startEnding() {
   pokiMeasure('game', 'ending', 'complete');                               // Poki: terminó el juego
-  G.mode = 'ending'; et = 0; msg = ENDING_MESSAGES[Math.random() * ENDING_MESSAGES.length | 0]; portalSound();
+  G.mode = 'ending'; et = 0; msg = t(ENDING_MESSAGES[Math.random() * ENDING_MESSAGES.length | 0]); portalSound();
   endEl.classList.add('show'); endEl.querySelector('.emsg').textContent = '';
 }
 

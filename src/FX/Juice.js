@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Z } from '../Core/Constants.js';
 import { G } from '../Core/Game.js';
+import { t } from '../Data/i18n.js';
 import { JUICE } from '../Settings.js';
 
 // "Jugosidad": pequeños golpes de cámara, tiempo y pantalla que hacen que cada evento se sienta.
@@ -37,7 +38,7 @@ export function haptic(ms) {
 
 export function popText(x, y, text, cls = '') {
   if (!JUICE.on) return;
-  const el = document.createElement('div'); el.className = 'pop ' + cls; el.textContent = text; document.body.append(el);
+  const el = document.createElement('div'); el.className = 'pop ' + cls; el.textContent = t(text);   // se traduce aquí (Data/i18n.js) document.body.append(el);
   pops.push({ el, x, y, t: 0 });
 }
 export function resetJuice() { stopT = slowT = 0; slowK = 1; G.zoomKick = 0; for (const p of pops) p.el.remove(); pops = []; }

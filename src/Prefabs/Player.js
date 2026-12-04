@@ -4,6 +4,7 @@ import { PLAYER_SPEED, GLITCH_TIME, GLITCH_COOLDOWN, STEP_VOLUME, STEP_TIME, ANI
 import { dust } from '../FX/Particles.js';
 import { footstep } from '../Core/Audio.js';
 import { makeCharacter } from './Character.js';
+import { playClip } from '../Animations/Clips.js';
 import { wearHat } from './Hats.js';
 import { ENT_APPEAR } from '../Animations/IntroAnimation.js';
 import { pose, poseClip } from '../Animations/CharacterPoses.js';
@@ -12,7 +13,7 @@ import { gateBlocks } from './SecurityGate.js';
 const free = (x, y) => gridFree(x, y) && !gateBlocks(x, y);   // paredes + barrotes cerrados
 import { turnTo } from '../Core/MathUtils.js';
 import { keys, joy } from '../Core/Input.js';
-import { pokiPlay } from '../Core/Poki.js';
+import { pokiPlay, pokiMoved } from '../Core/Poki.js';
 
 // Jugador (el oficinista): movimiento y glitch.
 export const player = { ch: null, x: 0, y: 0, ang: Math.PI / 4, moving: false, stepT: 0, vx: 0, vy: 0 }; // vx, vy: velocidad (la usan los agentes rojos para adelantarse)
@@ -28,7 +29,7 @@ export function movePlayer(dt) {
   const mx = (ix - iy) * Math.SQRT1_2, my = (ix + iy) * Math.SQRT1_2;
   player.moving = il > .15;
   const ox = player.x, oy = player.y;
-  if (player.moving) pokiPlay();                                  // Poki: empieza a jugar con su primer movimiento
+  if (player.moving) { pokiPlay(); pokiMoved(); }                                  // Poki: empieza a jugar con su primer movimiento
   if (!player.moving) { player.stepT = 0; player.vx *= .8; player.vy *= .8; return; }
   if ((player.stepT -= dt) <= 0) {                               // pasos
     player.stepT = STEP_TIME;
@@ -51,5 +52,14 @@ export function animatePlayer() {
     r.visible = s > 0; pose(player.ch, player.x, player.y, player.ang, G.t, player.moving); r.scale.set(1 + (1 - s) * .6, s, 1 + (1 - s) * .6);
   }
   else if (G.intro >= 0 || G.mode === 'edit') poseClip(player.ch, G.seat.x, G.seat.y, Math.PI / 2, 'wake_up', Math.max(0, G.intro)); // en el editor: dormido
-  else pose(player.ch, player.x, player.y, player.ang, G.t * ANIM_SPEED, (G.mode === 'play' || G.mode === 'exit') && player.moving);
+  else {
+    pose(player.ch, player.x, player.y, player.ang, G.t * ANIM_SPEED, (G.mode === 'play' || G.mode === 'exit') && player.moving);
+    // esperando el ascensor sin moverse (más de un segundo): se pone a bailar (clip gangnam) hasta que se mueva
+    if (player.moving || G.mode !== 'play' || player.stillT === undefined || G.elev !== 'calling') player.stillT = G.t;   // cuenta desde que llamó al ascensor o dejó de moverse
+    const idle = G.t - player.stillT;
+    if (G.mode === 'play' && G.elev === 'calling' && idle > 1 && !G.hiddenKind && !G.carrying) {
+      const dt = idle - 1; r.rotation.y = -Math.PI / 4;                      // de frente a la cámara
+      playClip(player.ch, 'gangnam', dt, Math.min(1, dt * 3));
+    }
+  }
 }

@@ -422,3 +422,26 @@ body.exiting #timer,body.caught #timer,body:not(.play) #timer{display:none!impor
 @keyframes pausePulse{50%{transform:scale(1.06)}}
 body.paused #joy,body.paused #tut{display:none!important}
 @media(prefers-reduced-motion:reduce){#pause .playbtn{animation:none}}
+/* botón de jugar del dial: late, brilla y la flecha empuja, para que se note que hay que tocarlo */
+.dial .dplay:not(:disabled){animation:playPulse 1.1s ease-in-out infinite}
+@keyframes playPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+.dial .dplay:not(:disabled)::before{animation:playGlow 1.1s ease-in-out infinite}
+@keyframes playGlow{50%{box-shadow:0 0 22px 5px rgba(59,224,124,.7);border-color:#7dffb0}}
+.dial .dplay:not(:disabled)::after{content:"";position:absolute;inset:0;z-index:-1;transform:skewX(var(--skew));pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(160,255,200,.45) 50%,transparent 65%) -200% 0/250% 100% no-repeat;animation:shine 2s ease-in-out infinite}
+.dial .dplay .parr{display:inline-block;font-style:normal;margin-left:.2em;color:#3be07c;animation:parr .55s ease-in-out infinite alternate}
+@keyframes parr{to{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){.dial .dplay:not(:disabled),.dial .dplay:not(:disabled)::before,.dial .dplay:not(:disabled)::after,.dial .dplay .parr{animation:none}}
+/* tienda ARRIBA de la franja de PLAY FLOOR (debajo la confundían con "siguiente nivel") */
+.dial .dshop{top:auto!important;bottom:calc(50% + var(--row)*.5 + 12px)}
+.dial .smsg{top:auto;bottom:100%;margin:0 0 6px}
+/* pantalla de win: PLAY FLOOR grande, verde lleno y a la derecha */
+#reward .dial .dband{justify-content:flex-end;padding-right:clamp(14px,5vw,80px)}
+#reward .dial .dplay{min-height:calc(var(--row)*1.2);padding:0 clamp(18px,4vw,calc(var(--row)*.75));font-size:min(calc(var(--row)*.62),7.2vw);color:#06140c;letter-spacing:.06em}
+#reward .dial .dplay::before{background:#3be07c;border:3px solid #d6ffe3;box-shadow:6px 6px 0 #06140c}
+#reward .dial .dplay:hover::before{background:#5cf094}
+#reward .dial .dplay .parr{color:#06140c}
+#reward .dial .dplay:not(:disabled)::before{animation:playGlowBig 1.1s ease-in-out infinite}
+@keyframes playGlowBig{50%{box-shadow:6px 6px 0 #06140c,0 0 30px 8px rgba(59,224,124,.8)}}
+#reward .dial .dplay:disabled{color:#9fb3a8}
+#reward .dial .dplay:disabled::before{background:#3a4a42;border-color:#3a4a42;animation:none}

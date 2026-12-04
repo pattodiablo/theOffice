@@ -8,6 +8,7 @@ import { tickSound } from '../Core/Audio.js';
 import { rebuild } from '../Scenes/Level.js';
 import { pokiBreak, pokiBusy } from '../Core/Poki.js';
 import { setMode } from '../Scenes/GameScene.js';
+import { t } from '../Data/i18n.js';
 import { makeShop, resetShop, COIN } from './HatShop.js';
 
 // Selector de pisos tipo "dial": una columna de pisos a la izquierda que se mueve con ▲/▼, la rueda del mouse,
@@ -98,7 +99,7 @@ function frame() {
 function updateBand() {
   const f = floors[clampI(Math.round(pos))]; if (!f) return;
   band.classList.toggle('done', f.done); band.classList.toggle('locked', !f.open);
-  playB.disabled = !f.open; playB.textContent = f.open ? (f.done ? 'REPLAY FLOOR ▶' : 'PLAY FLOOR ▶') : 'LOCKED';
+  playB.disabled = !f.open; playB.innerHTML = f.open ? t(f.done ? 'REPLAY FLOOR' : 'PLAY FLOOR') + ' <i class="parr">▶</i>' : t('LOCKED');   // ▶ late para que se note que hay que tocarlo
 }
 
 // muestra el dial dentro de `host`, con `sel` elegido; al jugar llama cb(nombreDelNivel)
@@ -132,7 +133,7 @@ export function initFloorSelect() {
 }
 
 // subtítulo del ascensor (va con innerHTML): fragmentos y monedas
-export const fragmentsText = () => `◆ ${crystalCount()} / ${crystalsNeeded()} reality fragments`;
+export const fragmentsText = () => `◆ ${t('{a} / {b} reality fragments', { a: crystalCount(), b: crystalsNeeded() })}`;
 
 export async function openFloors() {
   pokiMeasure('button', 'floors', 'interact');                         // Poki: abrió el menú de pisos

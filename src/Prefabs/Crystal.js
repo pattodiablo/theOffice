@@ -11,6 +11,7 @@ import { player } from './Player.js';
 import { safeCrystalPos } from './Safe.js';
 import { bossCrystalPos } from './MainFrame.js';
 import { shake, kick, hitstop, flash, haptic } from '../FX/Juice.js';
+import { t } from '../Data/i18n.js';
 import { glowTex, starTex, beamTex } from '../FX/GlowTex.js';
 
 // Cristal: un "fragmento de realidad" por nivel (level.crystal = { x, y }, se pone en el editor › Nivel › Cristal).
@@ -74,7 +75,7 @@ export function updateCrystal(dt, p) {
     G.gotCrystal = true; crystalSound(); puff(c.x, c.y); pokiMeasure('crystal', levelNumber(G.levelName), 'collected');   // Poki
     hitstop(.09); kick(.12); shake(.4); flash('120,220,255', .4); haptic([20, 40, 20]);
     pickT0 = G.t; absorbed = false; from = { x: c.x, y: c.y, z: Z + 8 + c.hop + Math.sin(G.t * 2.4) * .9 };
-    showToast(G.hadCrystal ? 'REALITY FRAGMENT <small>(already yours)</small>' : 'REALITY FRAGMENT ACQUIRED');
+    showToast(G.hadCrystal ? t('REALITY FRAGMENT <small>(already yours)</small>') : t('REALITY FRAGMENT ACQUIRED'));
   }
 }
 

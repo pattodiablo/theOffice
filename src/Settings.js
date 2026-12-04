@@ -43,6 +43,10 @@ export const AGENT_TYPES = {
   normal: { patrol: PATROL_SPEED, chase: CHASE_SPEED, search: SEARCH_SPEED, range: VISION_RANGE, half: VISION_HALF_ANGLE, actionR: ACTION_R,
     detect: 1, alertFreeze: ALERT_FREEZE, loseTime: LOSE_TIME, searchTime: SEARCH_TIME, shoots: false,
     hunchMin: 9, hunchMax: 16, hunchNoise: 18, hunchReach: 60, predict: 0, helpRadius: 35 },
+  // novato: para los primeros pisos. Lento, ve poco y cerca, tarda en reaccionar y te pierde rápido (se puede esquivar fácil)
+  rookie: { patrol: 7.5, chase: 15, search: 9, range: 24, half: .48, actionR: 6,
+    detect: .8, alertFreeze: 1.1, loseTime: 1.6, searchTime: 2.5, shoots: false,
+    hunchMin: 999, hunchMax: 999, hunchNoise: 0, hunchReach: 0, predict: 0, helpRadius: 0 },
   red: { patrol: 14, chase: 23, search: 17, range: 40, half: .7, actionR: 11,
     detect: 1.6, alertFreeze: .35, loseTime: 4, searchTime: 5.5, shoots: true, shootRange: 34, aimTime: .5, shootCooldown: 1.4,
     hunchMin: 5, hunchMax: 9, hunchNoise: 10, hunchReach: 80, predict: .9, helpRadius: 60 },
@@ -277,7 +281,7 @@ export const BULLET_SPEED = 63, BULLET_RANGE = 50;          // vóxeles por segu
 
 // ---- Escondites ----
 export const HIDE_R = 4;                                    // radio de la zona de camuflaje
-export const HIDE_TIME = 5;                                 // segundos que dura el disfraz
+export const HIDE_TIME = 9;                                 // segundos que dura el disfraz
 export const HIDE_COOLDOWN = 8;                             // segundos que tarda ese escondite en poder usarse otra vez
 export const HIDE_KINDS = {
   plant: { prop: 'plant_s', n: 'planta', label: 'Escondite planta' },

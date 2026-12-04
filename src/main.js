@@ -58,13 +58,14 @@ import '@fontsource/anton/400.css'; import '@fontsource/bangers/400.css';
 import '@fontsource/chakra-petch/600.css'; import '@fontsource/chakra-petch/700.css';
 import { updateHUDInfo } from './UI/HUD.js';
 import { initPause } from './UI/Pause.js';
+import { t as tr } from './Data/i18n.js';
 import '@fontsource/inter/400.css'; import '@fontsource/inter/600.css';
 
 // Punto de entrada: carga los datos, crea los objetos de la escena y arranca el bucle.
 main();
 
 // barra de la pantalla de carga (index.html / editor.html)
-function loadStep(k, txt) { const b = document.getElementById('loadBar'), t = document.getElementById('loadTxt'); if (b) b.style.width = k * 100 + '%'; if (t) t.textContent = txt; }
+function loadStep(k, txt) { const b = document.getElementById('loadBar'), t = document.getElementById('loadTxt'); if (b) b.style.width = k * 100 + '%'; if (t) t.textContent = tr(txt); }
 function hideLoader() {
   document.body.classList.add('ready'); const l = document.getElementById('loader');
   if (l) { l.classList.add('out'); setTimeout(() => l.remove(), 500); }
@@ -76,6 +77,7 @@ function lazyLoad() {
 }
 
 async function main() {
+  { const h = document.querySelector('#loader h1'); if (h) h.textContent = tr('ESCAPE THE OFFICE'); const b = document.getElementById('bubble'); if (b) b.textContent = tr('WAKE UP!'); }
   loadStep(.05, 'LOADING OFFICE'); await pokiInit();
   G.DATA = await (await fetch('data/office.json')).json();
   initPalette(G.DATA.colors); initMaterials(); initProps(G.DATA);
@@ -103,7 +105,7 @@ async function main() {
   loadStep(.9, 'BUILDING'); setAssemblyScene(scene, worldMesh); rebuild();
   // primera partida: intro "soñando" (blanco, Z Z Z, mensaje) y después el piso 1. Si no, el nivel arranca directo.
   const q = new URLSearchParams(location.search);   // ?intro=1 la fuerza (para probarla aunque ya tengas progreso)
-  const dream = !EDITOR && (q.has('intro') || (!introSeen() && !hasProgress() && !q.has('nivel')));
+  const dream = !EDITOR && q.has('intro');   // v0.9: sin intro antes de jugar (el primer minuto es para jugar); ?intro=1 la muestra
   if (EDITOR) startEditor(); else if (dream) G.mode = 'dream'; else setMode('play');
   startLoop(frame); loadStep(1, 'READY'); pokiLoaded();
   requestAnimationFrame(() => requestAnimationFrame(hideLoader));

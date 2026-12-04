@@ -34,6 +34,7 @@ import { onModeChange } from './EditorScene.js';
 import { startExit, resetExit } from './ElevatorScene.js';
 import { updateTutorial } from '../UI/Tutorial.js';
 import { updateVisitor, resetVisitor } from '../Prefabs/Visitor.js';
+import { t } from '../Data/i18n.js';
 import { startCaught, resetCaught } from './CaughtScene.js';
 
 // Reglas del juego: modos (editar / jugar / pantalla), un intento completo, ganar y perder.
@@ -55,7 +56,7 @@ const hasRealityPortal = () => (G.level?.props || []).some(p => p.t.startsWith('
 export function showTitle() {
   setMode('play');
   G.mode = 'over';
-  showScreen(`<h2>Escape the office</h2><p>Reach the EXIT without being seen. Step into the green circles to blend in.</p>`,
+  showScreen(`<h2>${t('Escape the office')}</h2><p>${t('Reach the EXIT without being seen. Step into the green circles to blend in.')}</p>`,
     { retry: () => setMode('play'), edit: () => setMode('edit'), label: 'Play' });
 }
 

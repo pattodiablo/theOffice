@@ -13,6 +13,7 @@ import { player } from './Player.js';
 import { agents, stunAgent } from './Agent.js';
 import { bossTargets, hitBoss } from './MainFrame.js';
 import { beeTargets, stunBee } from './Bee.js';
+import { t } from '../Data/i18n.js';
 import { snakeTargets, stunSnake } from './Snake.js';
 
 // Bomba aturdidora (level.bombs = [{ x, y }], se pone en el editor › Seguridad › Bomba). Ajustes en BOMB (Settings.js).
@@ -139,7 +140,7 @@ function explode(b) {
   for (const e of beeTargets()) if (Math.hypot(e.x - x, e.y - y) < BOMB.blastR) { stunBee(e, BOMB.stunTime); n++; }
   for (const e of snakeTargets()) if (Math.hypot(e.x - x, e.y - y) < BOMB.blastR) { stunSnake(e, BOMB.stunTime); n++; }
   for (const m of bossTargets()) if (Math.hypot(m.x - x, m.y - y) < BOMB.blastR + 6) { hitBoss(m); boss = true; }   // +6: el cuerpo del jefe es grande
-  if (!boss) popText(x, y, n ? (n > 1 ? `${n} STUNNED!` : 'STUNNED!') : 'MISSED!', n ? 'cyan' : 'red');
+  if (!boss) popText(x, y, n ? (n > 1 ? t('{n} STUNNED!', { n }) : 'STUNNED!') : 'MISSED!', n ? 'cyan' : 'red');
 }
 
 // lógica (solo jugando)

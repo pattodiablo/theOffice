@@ -14,6 +14,7 @@ import { snakeTargets, stunSnake } from '../Prefabs/Snake.js';
 import { giveBomb } from '../Prefabs/Bomb.js';
 import { clearBullets } from '../Prefabs/Bullet.js';
 import { puff } from '../FX/Particles.js';
+import { t } from '../Data/i18n.js';
 import { setMode } from './GameScene.js';
 
 // Te atraparon: sacudón de cámara, destello rojo, fundido a negro y un mensaje "existencial"
@@ -33,7 +34,7 @@ let el, textEl;
 
 export function initCaught() {
   el = document.createElement('div'); el.id = 'dream';
-  el.innerHTML = `<p class="dtext"></p><div class="dbtns"><button id="reviveBtn" class="playbtn revive">▶ Revive + 💣</button><button id="retryBtn" class="playbtn">Retry ↻</button>${EDITOR ? '<button id="dreamEdit">Volver al editor</button>' : ''}</div>`;
+  el.innerHTML = `<p class="dtext"></p><div class="dbtns"><button id="reviveBtn" class="playbtn revive">${t('▶ Revive + 💣')}</button><button id="retryBtn" class="playbtn">${t('Retry ↻')}</button>${EDITOR ? '<button id="dreamEdit">Volver al editor</button>' : ''}</div>`;
   document.body.append(el); textEl = el.querySelector('.dtext');
   const retry = async () => { if (pokiBusy()) return; await pokiBreak(); setMode('play'); };   // Poki: anuncio antes de volver a jugar
   $('#retryBtn').addEventListener('click', retry);
@@ -63,7 +64,7 @@ function revive() {
 export function startCaught(agent) {
   G.mode = 'caught'; ct = 0; catcher = agent; retryShown = false; shownChars = -1;
   let i; do { i = Math.random() * DREAM_MESSAGES.length | 0; } while (DREAM_MESSAGES.length > 1 && i === lastMsg); // no repetir el anterior
-  lastMsg = i; msg = DREAM_MESSAGES[i];
+  lastMsg = i; msg = t(DREAM_MESSAGES[i]);
   const rb = $('#reviveBtn'); rb.hidden = G.revived || !pokiCanReward() || EDITOR; rb.disabled = false;
   if (!EDITOR) pokiMeasure('caught', levelNumber(G.levelName), agent ? 'agent' : 'hazard');   // Poki: dónde y por qué pierden
   G.shake = 3.5;                                   // Engine sacude la cámara y lo va apagando

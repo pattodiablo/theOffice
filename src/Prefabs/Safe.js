@@ -10,6 +10,7 @@ import { ease } from '../Core/MathUtils.js';
 import { dialClick, safeOpenSound } from '../Core/Audio.js';
 import { shake, kick, hitstop, slowmo, flash, popText } from '../FX/Juice.js';
 import { puff } from '../FX/Particles.js';
+import { pokiStep } from '../Core/Poki.js';
 import { glowTex, starTex, beamTex } from '../FX/GlowTex.js';
 
 // Caja fuerte (prop "safe", modelo assets/vox/props/safe.vox con dos partes: "base" y "puerta").
@@ -112,7 +113,7 @@ export function updateSafes(dt, p) {
       s.prog += dt / SAFE.crackTime;
       if ((s.clickT -= dt) <= 0) { s.clickT = .09 + Math.random() * .08; dialClick(s.prog); }
       if (s.prog >= 1) {                                                 // ¡abierta!
-        s.open = true; s.prog = 1; safeOpenSound(); puff(s.cx, s.cy);
+        s.open = true; s.prog = 1; pokiStep('safe-open'); safeOpenSound(); puff(s.cx, s.cy);
         shake(.7); kick(.08); popText(s.cx, s.cy, 'UNLOCKED!', 'cyan');
         if (s.hasCrystal) G.safeCrystal.open = true;
       }

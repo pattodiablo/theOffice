@@ -5,6 +5,7 @@ import { G } from '../Core/Game.js';
 import { OBSERVER as O, OBSERVER_NOTES as NOTES } from '../Settings.js';
 import { free } from '../World/Grid.js';
 import { glowTex } from '../FX/GlowTex.js';
+import { t as tr } from '../Data/i18n.js';
 import { servoSound, scribbleSound } from '../Core/Audio.js';
 
 // El Observador (la conciencia de la anti-realidad): en cualquier piso, a veces baja del techo colgado de un cable,
@@ -87,7 +88,7 @@ function pickNote(p) {
   if (G.usedGlitch) opts.push(['glitch']);
   if (G.time > 60) opts.push(['slow', Math.round(G.time)]);
   const [k, n] = opts.length && Math.random() < .8 ? opts[Math.random() * opts.length | 0] : ['any'];
-  return pick(k).replace('{n}', n);
+  return tr(pick(k), { n });
 }
 
 // lógica (solo jugando)
@@ -100,7 +101,7 @@ export function updateObserver(dt, p) {
     [x, y] = s; st = 'descend'; t = 0; look = Math.atan2(p.x - x, -(p.y - y)); servoSound(true);
   } else if (st === 'descend' && t >= O.descend) {
     st = 'write'; t = 0; note = pickNote(p); shown = -1; logN++;
-    noteHead.textContent = `OBSERVATION LOG · SUBJECT ${O.subject} · #${logN}`; noteTxt.textContent = ''; noteEl.classList.add('show');
+    noteHead.textContent = tr('OBSERVATION LOG · SUBJECT {s} · #{n}', { s: O.subject, n: logN }); noteTxt.textContent = ''; noteEl.classList.add('show');
   } else if (st === 'write' && t >= O.stay) {
     st = 'ascend'; t = 0; noteEl.classList.remove('show'); servoSound(false);
   } else if (st === 'ascend' && t >= O.ascend) { st = 'gone'; }

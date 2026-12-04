@@ -120,9 +120,9 @@ function renderToolbar() {
     <button data-tool="player" class="${on('player')}">Inicio del jugador</button>`;
   else if (tab === 'props') tools = propSelect() + `<button data-act="rot">Rotar ⟳ <small>${rotN * 90}°</small></button>`;
   else if (tab === 'agents') tools = G.level.agents.map((_, i) =>
-      `<button class="${selAgent === i ? 'on' : ''} ${agentType(i) === 'red' ? 'redagent' : agentType(i) === 'vigia' ? 'vigiaagent' : ''}" data-agent="${i}"><span class="dot" style="background:${hex(ROUTE_COLORS[i % ROUTE_COLORS.length])}"></span>${{ red: 'R', vigia: 'V' }[agentType(i)] || 'A'}${i + 1}</button>`).join('')
+      `<button class="${selAgent === i ? 'on' : ''} ${agentType(i) === 'red' ? 'redagent' : agentType(i) === 'vigia' ? 'vigiaagent' : ''}" data-agent="${i}"><span class="dot" style="background:${hex(ROUTE_COLORS[i % ROUTE_COLORS.length])}"></span>${{ red: 'R', vigia: 'V', rookie: 'N' }[agentType(i)] || 'A'}${i + 1}</button>`).join('')
     + `<span class="sep"></span><button data-act="newA">+ Agente</button><button data-act="newR" class="redagent">+ Agente rojo</button><button data-act="newV" class="vigiaagent">+ Vigía</button>`
-    + (G.level.agents[selAgent] ? `<button data-act="typeA">Hacer ${{ normal: 'rojo', red: 'vigía', vigia: 'normal' }[agentType(selAgent)]}</button>` : '')
+    + (G.level.agents[selAgent] ? `<button data-act="typeA">Hacer ${{ normal: 'rojo', red: 'vigía', vigia: 'novato', rookie: 'normal' }[agentType(selAgent)]}</button>` : '')
     + `<button data-act="popW">Quitar punto</button><button data-act="delA">Borrar agente</button>`;
   else if (tab === 'hides') tools = Object.entries(HIDE_KINDS).map(([k, h]) => `<button data-hide="${k}" class="${hideKind === k ? 'on' : ''}">${h.label.replace('Escondite ', '')}</button>`).join('');
   else if (tab === 'cams') tools = `<button data-tool="cam" class="${on('cam')}">Cámara</button><button data-tool="laser" class="${on('laser')}">Láser</button><button data-tool="gate" class="${on('gate')}">Barrotes</button><button data-tool="bomb" class="${on('bomb')}">Bomba</button><button data-tool="snake" class="${on('snake')}">Serpiente</button>`
@@ -372,7 +372,7 @@ export function initEditor() {
     else if (b.dataset.act === 'glClear') { change(() => delete L.glitch); renderToolbar(); }
     else if (b.dataset.act === 'delPortal') change(() => delete L.portal);
     else if (['newA', 'newR', 'newV'].includes(b.dataset.act)) { tool = 'route'; change(() => { L.agents.push([]); L.agentTypes.push({ newR: 'red', newV: 'vigia' }[b.dataset.act] || 'normal'); }); selAgent = G.level.agents.length - 1; }
-    else if (b.dataset.act === 'typeA' && L.agents[selAgent]) change(() => { L.agentTypes[selAgent] = { normal: 'red', red: 'vigia', vigia: 'normal' }[agentType(selAgent)]; });
+    else if (b.dataset.act === 'typeA' && L.agents[selAgent]) change(() => { L.agentTypes[selAgent] = { normal: 'red', red: 'vigia', vigia: 'rookie', rookie: 'normal' }[agentType(selAgent)]; });
     else if (b.dataset.act === 'popW' && L.agents[selAgent]?.length) change(() => L.agents[selAgent].pop());
     else if (b.dataset.act === 'delA' && L.agents[selAgent]) { change(() => { L.agents.splice(selAgent, 1); L.agentTypes.splice(selAgent, 1); }); selAgent = Math.max(0, selAgent - 1); }
     renderToolbar(); updateHover();

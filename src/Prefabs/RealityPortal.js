@@ -7,13 +7,14 @@ import { PROPS, rot } from '../Data/PropLibrary.js';
 import { listGeo } from '../Core/VoxelMesh.js';
 import { M } from '../Materials/Materials.js';
 import { crystalCount, depositedCount, depositOne, hasCrystal, crystalsNeeded } from '../Data/Progress.js';
-import { crystalSound } from '../Core/Audio.js';
+import { crystalSound, arrivalChime } from '../Core/Audio.js';
 import { puff } from '../FX/Particles.js';
 import { shake, kick, flash, popText } from '../FX/Juice.js';
 import { startEnding } from './Portal.js';
-import { pokiMeasureOnce } from '../Core/Poki.js';
+import { pokiMeasureOnce, pokiStep } from '../Core/Poki.js';
 import { player } from './Player.js';
 import { pose, poseClip } from '../Animations/CharacterPoses.js';
+import { t } from '../Data/i18n.js';
 import { clipDuration } from '../Animations/Clips.js';
 
 // Portal de realidad (prop "realityportal", modelo assets/vox/props/realityportal.vox: partes "base" y "plataforma").
@@ -37,7 +38,7 @@ void main(){
   vec3 off = vec3(.05, .09, .11) + line * vec3(.12, .2, .24);              // apagado: gris azulado casi quieto
   vec3 on = mix(vec3(.02, .25, .4), vec3(.7, .97, 1.), line) + vec3(1.) * exp(-r * .35) * .9;   // encendido: celeste con centro blanco
   float edge = smoothstep(0., 1.2, min(min(vUv.x, 1. - vUv.x) * uW, min(vUv.y, 1. - vUv.y) * uH));
-  gl_FragColor = vec4(mix(off, on, uOn) * (.55 + .45 * edge), 1.);
+  gl_FragColor = vec4(mix(off, on, uOn) * (.55 + .45 * edge), uOn);      // apagado: hueco vacío (sin relleno); se llena al encenderse
 }`;
 
 export function initRealityPortals(scene) {
@@ -62,7 +63,7 @@ export function syncRealityPortals() {
     if (floor.length) { const m = new THREE.Mesh(listGeo(floor), M.voxel); m.rotation.x = -Math.PI / 2; m.position.set(p.x, Z, -p.y); m.receiveShadow = true; group.add(m); }
     // espiral en la abertura
     const hole = at(HOLE), uni = { uT: { value: 0 }, uOn: { value: 0 }, uW: { value: HOLE.w }, uH: { value: HOLE.h } };
-    const spiral = new THREE.Mesh(new THREE.PlaneGeometry(HOLE.w, HOLE.h), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: SPIRAL_VS, fragmentShader: SPIRAL_FS, side: THREE.DoubleSide }));
+    const spiral = new THREE.Mesh(new THREE.PlaneGeometry(HOLE.w, HOLE.h), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: SPIRAL_VS, fragmentShader: SPIRAL_FS, side: THREE.DoubleSide, transparent: true, depthWrite: false }));
     spiral.position.set(hole.x, Z + HOLE.z, -hole.y); spiral.rotation.y = p.r * Math.PI / 2; group.add(spiral);
     const light = new THREE.PointLight(0x7fdcff, 0, 70, 2); light.position.set(hole.x, Z + HOLE.z, -hole.y); group.add(light);
     // contenedor: vidrio, líquido de luz que sube y los cristales flotando adentro
@@ -96,7 +97,7 @@ export function updateRealityPortals(dt, p) {
     const pending = carried() - depositedCount() - flying.length;
     if (pending > 0 && cool <= 0 && Math.hypot(p.x - q.tank.x, p.y - q.tank.y) < PORTAL.depositR) {   // lanza el siguiente cristal
       const m = new THREE.Mesh(flyGeo, flyMat); group.add(m);
-      flying.push({ m, q, t: 0, from: { x: p.x, y: p.y, z: Z + 22 } }); cool = .32;
+      flying.push({ m, q, t: 0, from: { x: p.x, y: p.y, z: Z + 22 } }); cool = .32; pokiStep('crystal-deposited');
     }
     if (online() && Math.hypot(p.x - q.front.x, p.y - q.front.y) < PORTAL.enterR) { startFarewell(q); return true; }
   }
@@ -152,7 +153,7 @@ export function animateRealityPortals(dt) {
   // terminaste de echar los cristales que traías y todavía faltan: el aviso (una vez por visita al piso)
   if (droppedHere && !flying.length && !on && !told && G.mode === 'play' && carried() - depositedCount() <= 0) {
     told = true;
-    banner.innerHTML = `NOW COLLECT ALL CRYSTALS TO WAKE UP<small>◆ ${depositedCount()} / ${crystalsNeeded()}</small>`;
+    banner.innerHTML = `${t('NOW COLLECT ALL CRYSTALS TO WAKE UP')}<small>◆ ${depositedCount()} / ${crystalsNeeded()}</small>`;
     banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
     clearTimeout(bannerT); bannerT = setTimeout(() => banner.classList.remove('show'), 4600);
   }
@@ -162,11 +163,12 @@ export function animateRealityPortals(dt) {
     f.m.rotation.y += dt * 12;
     if (k >= 1) {
       group.remove(f.m); flying.splice(i, 1); depositOne(carried()); droppedHere++; crystalSound(); puff(q.tank.x, q.tank.y); kick(.03);   // el contador de arriba sube solo
+      if (!flying.length && !crystalsToDrop() && G.exitOk && G.elev !== 'arrived') { G.elev = 'arrived'; G.elevT = 0; arrivalChime(); }   // listo: el ascensor ya te espera abierto (inicio rápido)
     }
   }
   const n = depositedCount();
   for (const q of portals) {
-    q.uni.uT.value += dt * (on ? .55 : .04); q.uni.uOn.value += ((on ? 1 : 0) - q.uni.uOn.value) * Math.min(1, dt * 2);
+    q.uni.uT.value += dt * (on ? .55 : .04); q.uni.uOn.value += ((on ? 1 : 0) - q.uni.uOn.value) * Math.min(1, dt * 2); q.spiral.visible = q.uni.uOn.value > .01;
     q.light.intensity = q.uni.uOn.value * (600 + 150 * Math.sin(G.t * 3));
     q.fill += (Math.min(1, n / crystalsNeeded()) - q.fill) * Math.min(1, dt * 3);
     q.liquid.scale.y = Math.max(.01, q.fill * q.th); q.liquid.material.opacity = .35 + .15 * Math.sin(G.t * 2.5) + (on ? .2 : 0);
@@ -182,6 +184,6 @@ export function animateRealityPortals(dt) {
     const v = new THREE.Vector3(q.tank.x, Z + TANK.z1 + 9, -q.tank.y).project(cam);
     label.style.left = ((v.x + 1) / 2 * stage.clientWidth) + 'px'; label.style.top = ((1 - v.y) / 2 * stage.clientHeight) + 'px';
     const pend = carried() - n;
-    label.innerHTML = `◆ ${n}/${crystalsNeeded()}${pend > 0 ? `<small>+${pend} to drop in</small>` : ''}`;
+    label.innerHTML = `◆ ${n}/${crystalsNeeded()}${pend > 0 ? `<small>${t('+{n} to drop in', { n: pend })}</small>` : ''}`;
   }
 }

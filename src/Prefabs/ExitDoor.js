@@ -8,7 +8,8 @@ import { doorSound, callBeep, arrivalChime } from '../Core/Audio.js';
 import { M } from '../Materials/Materials.js';
 import { box } from './Character.js';
 import { bossTargets } from './MainFrame.js';
-import { crystalsToDrop } from './RealityPortal.js';
+import { pokiStep } from '../Core/Poki.js';
+import { crystalsToDrop, portalTank } from './RealityPortal.js';
 import { popText, shake, haptic } from '../FX/Juice.js';
 
 // Puerta EXIT: dos hojas de vidrio corredizas. El nivel termina solo al cruzarla.
@@ -23,9 +24,9 @@ const v = new THREE.Vector3();
 const customBtn = () => G.level && G.level.callBtn;
 // ascensor bloqueado: en un piso con jefe (Main Frame) hasta derrotarlo; en el piso del portal de realidad
 // hasta echar al contenedor todos los cristales que traes
-// En un piso con guardia visitante (piso 1) también hasta sacar el cristal de la caja fuerte: el guardia llega después.
+// En el piso del portal (piso 1) también hasta sacar el cristal de la caja fuerte; al echarlo, el ascensor llega solo.
 const lockReason = () => bossTargets().length > 0 ? 'LOCKED: DEFEAT THE MAIN FRAME' : crystalsToDrop() > 0 ? 'LOCKED: DROP YOUR CRYSTALS IN THE PORTAL'
-  : G.level?.visitor && G.safeCrystal && !G.gotCrystal && !G.hadCrystal ? 'LOCKED: FIND THE REALITY FRAGMENT' : '';
+  : portalTank() && G.safeCrystal && !G.gotCrystal && !G.hadCrystal ? 'LOCKED: FIND THE REALITY FRAGMENT' : '';
 export const exitLocked = () => !!lockReason();
 let lockMsgT = 0, wasLocked = false;
 export const callPoint = () => callSpot();                                     // para la flecha guía
@@ -82,7 +83,7 @@ export function updateElevatorCall(dt, p) {
     }
     return;
   }
-  if (G.elev === 'idle' && Math.hypot(p.x - s.x, p.y - s.y) < CALL_R) { G.elev = 'calling'; G.elevT = ELEVATOR_WAIT; callBeep(); }
+  if (G.elev === 'idle' && Math.hypot(p.x - s.x, p.y - s.y) < CALL_R) { G.elev = 'calling'; G.elevT = ELEVATOR_WAIT; callBeep(); pokiStep('elevator-called'); }
   // elevHold: el guardia visitante del piso 1 está usando el ascensor (la cuenta se detiene)
   else if (G.elev === 'calling' && !G.elevHold && (G.elevT -= dt) <= 0) { G.elev = 'arrived'; G.elevT = 0; arrivalChime(); }
 }

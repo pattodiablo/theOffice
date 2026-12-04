@@ -1,6 +1,7 @@
 import { EDITOR } from './Constants.js';
 import { setMuted } from './Audio.js';
 import { keys } from './Input.js';
+import { G } from './Game.js';
 
 // SDK de Poki (https://developers.poki.com/guide/sdk-html5). El script se carga en index.html.
 // Si no está (editor, bloqueador de anuncios, sin red) todo esto no hace nada y el juego sigue igual.
@@ -67,6 +68,13 @@ export function pokiMeasure(category, what, action) {
   if (import.meta.env.DEV && !EDITOR) console.debug('[poki measure]', ...args);
   try { sdk()?.measure?.(...args); } catch (e) {}
 }
+// pasos dentro de un piso (para ver en qué parte del nivel se va la gente): step / <piso> / <acción>
+export function pokiStep(action) {
+  const n = +(String(G.levelName || '').match(/(\d+)$/) || [0, 1])[1];
+  pokiMeasure('step', n, action);
+}
+let moved = false;                                                      // ¿ya se movió en este intento?
+export function pokiMoved() { if (!moved) { moved = true; pokiStep('moved'); } }
 const once = new Set();                                                 // eventos que se mandan una sola vez por partida
 export function pokiMeasureOnce(category, what, action) {
   const k = category + '|' + what + '|' + action; if (once.has(k)) return; once.add(k); pokiMeasure(category, what, action);
@@ -74,5 +82,5 @@ export function pokiMeasureOnce(category, what, action) {
 // intentos de nivel: start → complete o fail. Si empieza otro intento sin terminar el anterior (reintentar tras ser
 // atrapado, elegir otro piso), el anterior cuenta como fail.
 let attempt = null;
-export function pokiLevelStart(n) { if (attempt != null) pokiMeasure('level', attempt, 'fail'); attempt = n; pokiMeasure('level', n, 'start'); }
+export function pokiLevelStart(n) { moved = false; if (attempt != null) pokiMeasure('level', attempt, 'fail'); attempt = n; pokiMeasure('level', n, 'start'); }
 export function pokiLevelEnd(n, ok) { if (attempt == null) return; pokiMeasure('level', attempt, ok ? 'complete' : 'fail'); attempt = null; }

@@ -1,4 +1,5 @@
 import { $, EDITOR } from '../Core/Constants.js';
+import { t } from '../Data/i18n.js';
 import { G } from '../Core/Game.js';
 
 // HUD (tiempo y barra con color de semáforo) y pantallas de inicio / final.
@@ -9,7 +10,7 @@ let lastInfo = '';
 export function updateHUDInfo() {
   const n = (G.levelName || '').match(/(\d+)$/), got = !!(G.gotCrystal || G.hadCrystal), key = G.levelName + got;
   if (key === lastInfo) return; lastInfo = key;
-  $('#info').innerHTML = n ? `<small>FLOOR</small>${+n[1]}` : '<small>TEST</small>';
+  $('#info').innerHTML = n ? `<small>${t('FLOOR')}</small>${+n[1]}` : `<small>${t('TEST')}</small>`;
   const c = $('#crystals'); c.textContent = got ? '◆' : '◇'; c.classList.toggle('got', got);
 }
 export function setMeter(pct, rgb) { const i = $('#meter i'); i.style.width = pct + '%'; if (rgb) i.style.background = `rgb(${rgb})`; }

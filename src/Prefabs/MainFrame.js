@@ -13,6 +13,7 @@ import { shake, kick, hitstop, flash, popText, haptic } from '../FX/Juice.js';
 import { puff } from '../FX/Particles.js';
 import { spawnBomb, tempBombsActive } from './Bomb.js';
 import { player } from './Player.js';
+import { t } from '../Data/i18n.js';
 import { crystalSound } from '../Core/Audio.js';
 
 // Main Frame: el jefe (prop "MainFrame", modelo assets/vox/props/MainFrame.vox con partes "cuerpo" y "patas").
@@ -90,7 +91,7 @@ export function hitBoss(b) {                                         // le explo
     }
   } else {
     b.state = 'stun'; b.t = 0; b.stunT = B.stunTime; flash('255,80,60', .3);
-    popText(b.x, b.y, `HIT! ${b.hp} LEFT`, 'red');
+    popText(b.x, b.y, t('HIT! {n} LEFT', { n: b.hp }), 'red');
   }
 }
 // dónde cae el cristal: hacia el jugador, a B.crystalDist del centro (si ahí no hay lugar, prueba girando)

@@ -1,4 +1,5 @@
 import { INTRO_MESSAGES } from '../Settings.js';
+import { t } from '../Data/i18n.js';
 import { pokiMeasure } from '../Core/Poki.js';
 
 // Intro de la primera partida: la pantalla se funde a blanco, aparecen unas "Z Z Z" grandes flotando (está soñando),
@@ -11,7 +12,7 @@ export function dreamIntro() {
     const el = document.createElement('div'); el.id = 'dreamIntro';
     el.innerHTML = '<div class="zzz"><b>Z</b><b>Z</b><b>Z</b><i>...</i></div><p class="imsg"></p><small>tap to skip</small>';
     document.body.append(el);
-    const msgEl = el.querySelector('.imsg'), msg = INTRO_MESSAGES[Math.random() * INTRO_MESSAGES.length | 0];
+    const msgEl = el.querySelector('.imsg'), msg = t(INTRO_MESSAGES[Math.random() * INTRO_MESSAGES.length | 0]);
     const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
     let ended = false;
     pokiMeasure('tutorial', 'dream-intro', 'start');

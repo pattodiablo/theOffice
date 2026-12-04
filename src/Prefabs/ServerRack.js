@@ -7,7 +7,9 @@ import { rot } from '../Data/PropLibrary.js';
 import { hackBeep, powerDownSound, bootSound } from '../Core/Audio.js';
 import { shake, kick, hitstop, slowmo, flash, popText } from '../FX/Juice.js';
 import { puff } from '../FX/Particles.js';
+import { t } from '../Data/i18n.js';
 import { rebootCams } from './SecurityCam.js';
+import { pokiStep } from '../Core/Poki.js';
 
 // Rack de servidores: es un prop más ("rack", se coloca en Props › Seguridad). Si el jugador se queda junto a él
 // RACK.hackTime segundos (dentro del círculo azul), apaga TODAS las cámaras del nivel. Si se aleja, el hackeo se pierde.
@@ -40,12 +42,14 @@ export function syncRacks() {
   }
 }
 
+// para la flecha guía: el rack que apaga las cámaras, mientras sigan encendidas
+export const guideRack = () => (!G.camsOff && racks.length && (G.level.cams || []).length) ? { x: racks[0].x, y: racks[0].y, h: racks[0].h } : null;
 export function resetRacks() { G.camsOff = false; G.camsOffT = 0; for (const r of racks) r.prog = 0; toast && toast.classList.remove('show'); }
 
 // lógica (solo jugando)
 export function updateRacks(dt, p) {
   if (G.camsOff) {                                     // apagón temporal: cuenta atrás y se reinician
-    if (RACK.offTime > 0 && (G.camsOffT -= dt) <= 0) { G.camsOff = false; rebootCams(); bootSound(); showToast('<i>●</i> CAMERAS BACK ONLINE', 'on'); }
+    if (RACK.offTime > 0 && (G.camsOffT -= dt) <= 0) { G.camsOff = false; rebootCams(); bootSound(); showToast(`<i>●</i> ${t('CAMERAS BACK ONLINE')}`, 'on'); }
     return;
   }
   for (const r of racks) {
@@ -54,10 +58,10 @@ export function updateRacks(dt, p) {
       r.prog += dt / RACK.hackTime;
       if ((r.beepT -= dt) <= 0) { r.beepT = .25; hackBeep(r.prog); }
       if (r.prog >= 1) {                               // ¡listo! se apagan las cámaras
-        G.camsOff = true; G.camsOffT = RACK.offTime; r.prog = 0; powerDownSound(); puff(r.x, r.y);
+        G.camsOff = true; G.camsOffT = RACK.offTime; r.prog = 0; pokiStep('cams-off'); powerDownSound(); puff(r.x, r.y);
         shake(.6); kick(.06); flash('77,184,255', .25); popText(r.x, r.y, 'CAMERAS OFFLINE', 'blue');
         for (const o of racks) o.prog = 0;
-        showToast(`<i>⏻</i> CAMERAS OFFLINE <small>${RACK.offTime > 0 ? `for ${RACK.offTime}s` : 'security cameras disabled'}</small>`, 'off');
+        showToast(`<i>⏻</i> ${t('CAMERAS OFFLINE')} <small>${RACK.offTime > 0 ? t('for {n}s', { n: RACK.offTime }) : t('security cameras disabled')}</small>`, 'off');
         return;
       }
     } else r.prog = Math.max(0, r.prog - dt * 2);       // te alejaste: se pierde el avance

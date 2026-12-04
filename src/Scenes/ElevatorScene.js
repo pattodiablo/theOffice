@@ -18,6 +18,7 @@ import { loadLevelNamed, nextLevelName, levelNumber, countLevels, prefetchLevel 
 import { rebuild } from './Level.js';
 import { setMode } from './GameScene.js';
 import { pokiBreak, pokiLevelEnd, pokiMeasure } from '../Core/Poki.js';
+import { t } from '../Data/i18n.js';
 import { haptic } from '../FX/Juice.js';
 
 // Escena de salida: el jugador entra por la puerta, la oficina se funde a negro y aparece en un ascensor
@@ -31,6 +32,10 @@ import { haptic } from '../FX/Juice.js';
 //   1.4  suena la fanfarria
 //   1.8  se escribe el mensaje (letra por letra)
 //   +0.3 después del mensaje: botón Play
+// AUTO_NEXT: en los pisos 1…AUTO_NEXT no se muestra la pantalla de win (ascensor + dial): se pasa solo al siguiente
+// para no cortar el ritmo de quien recién empieza. 0 = siempre se muestra.
+const AUTO_NEXT = 4;
+let quick = false;
 const T_SWITCH = .9, T_GO = 1.2, T_JINGLE = 1.4, T_MSG = 1.8, CHAR_TIME = .04;
 const RIDE_TIME = 2.6;                 // segundos que tarda en bajar el piso
 const DANCE_CHANCE = .5, T_DANCE = 1.2 + 2.6 + .35;   // probabilidad de que baile al llegar (si no, se queda atento) y cuándo empieza
@@ -124,7 +129,7 @@ function buildUI() {
   // juego: título (mensaje) + selector de pisos tipo dial · editor: Play / Volver al editor
   rewardEl.innerHTML = EDITOR
     ? `<div class="top"><p class="rmsg"></p></div>
-       <div class="bottom"><div class="rbtns"><button id="nextBtn" class="playbtn">Play ▶</button><button id="rewardEdit">Volver al editor</button></div></div>`
+       <div class="bottom"><div class="rbtns"><button id="nextBtn" class="playbtn">${t('Play ▶')}</button><button id="rewardEdit">Volver al editor</button></div></div>`
     : `<div class="top"><p class="rmsg dtitle"></p><p class="rsub"></p></div><div class="mid"></div>`;
   if (!EDITOR) rewardEl.classList.add('withdial');
   document.body.append(rewardEl); msgEl = rewardEl.querySelector('.rmsg');
@@ -139,7 +144,7 @@ function buildUI() {
 
 // monedas ganadas en este piso (se muestran debajo del subtítulo, una por una)
 let earned = [];
-const earnedHTML = () => earned.length ? `<span class="rcoins">${earned.map((g, i) => `<em style="animation-delay:${(.25 + i * .35).toFixed(2)}s">+${g.n}${COIN} ${g.why}</em>`).join('')}</span>` : '';
+const earnedHTML = () => earned.length ? `<span class="rcoins">${earned.map((g, i) => `<em style="animation-delay:${(.25 + i * .35).toFixed(2)}s">+${g.n}${COIN} ${t(g.why)}</em>`).join('')}</span>` : '';
 
 export function initElevator() { buildElevator(); buildUI(); }
 // cuántos niveles hay (define en qué piso empieza el edificio); main lo llama al cargar
@@ -149,8 +154,9 @@ export async function initFloors() { levelCount = EDITOR ? 1 : await countLevels
 export function startExit() {
   if (!elevScene) initElevator();                       // por si todavía no se preparó en segundo plano
   haptic([25, 60, 25]);                                  // "¡lo lograste!" al entrar al ascensor
+  quick = !EDITOR && levelNumber(G.levelName) <= AUTO_NEXT;      // primeros pisos: sin pantalla de win, directo al siguiente
   let i; do { i = Math.random() * WAKE_MESSAGES.length | 0; } while (WAKE_MESSAGES.length > 1 && i === lastMsg);
-  lastMsg = i; msg = WAKE_MESSAGES[i]; shownChars = -1; msgEl.textContent = ''; done = false;
+  lastMsg = i; msg = t(WAKE_MESSAGES[i]); shownChars = -1; msgEl.textContent = ''; done = false;
   earned = EDITOR ? [] : markDone(G.levelName, !!G.gotCrystal, G.time, !G.alerts);   // piso terminado (y su cristal, si lo llevas): monedas ganadas
   if (!EDITOR) { pokiLevelEnd(levelNumber(G.levelName), true); if (!G.alerts) pokiMeasure('stealth', levelNumber(G.levelName), 'no-alerts'); }   // Poki: piso terminado (y si fue sin alertas)
   dance = Math.random() < DANCE_CHANCE;
@@ -193,6 +199,8 @@ export function updateElevator(dt) {
   if (ex < T_SWITCH) {                    // 1) entra por la puerta y se oscurece
     player.x -= G.EXIT.inX * 9 * dt; player.y -= G.EXIT.inY * 9 * dt; player.ang = G.EXIT.ang + Math.PI; player.moving = true; // camina hacia el ascensor
     fade = ease(Math.min(1, ex / T_SWITCH));
+  } else if (quick) {                     // primeros pisos: pantalla negra y directo al siguiente piso (sin ascensor ni dial)
+    fade = 1; if (!shown) { shown = true; player.moving = false; winJingle(); playLevel(nextAfter(G.levelName)); }
   } else {
     if (!shown) { shown = true; player.moving = false; }
     fade = Math.max(0, 1 - (ex - T_SWITCH) / .5);   // 2) aparece el ascensor
