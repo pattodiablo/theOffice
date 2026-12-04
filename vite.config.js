@@ -70,9 +70,16 @@ const voxAutomatico = {
   },
 };
 
-export default defineConfig({
+// `vite build --mode itch` (npm run itch): quita el SDK de Poki del index.html. Sin SDK el juego no muestra anuncios
+// y no ofrece el video para revivir (ver src/Core/Poki.js).
+const sinPoki = mode => ({
+  name: 'sin-poki',
+  transformIndexHtml: html => mode === 'itch' ? html.replace(/<!-- SDK de Poki[^>]*-->\s*<script src="https:\/\/game-cdn\.poki\.com[^"]*"><\/script>\s*/, '') : html,
+});
+
+export default defineConfig(({ mode }) => ({
   base: './',                       // rutas relativas: el build funciona en itch.io, Poki o cualquier carpeta
-  plugins: [guardarNiveles, voxAutomatico],
+  plugins: [guardarNiveles, voxAutomatico, sinPoki(mode)],
   server: { host: true, watch: { ignored: ['**/public/levels/**', '**/public/animations/**', '**/public/data/**'] } }, // host: true → accesible desde el teléfono en la misma red // guardar un nivel no recarga la página
   build: { rollupOptions: { input: 'index.html' } },        // el editor no se incluye en el build del juego
-});
+}));
